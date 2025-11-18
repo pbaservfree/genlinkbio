@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Judul akan diatur oleh JS -->
+    <title>Link in Bio Generator - partnerbisnis</title>
+    <!-- Memuat Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Memuat Google Font (Inter) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Mengatur font default ke Inter */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6; /* Latar belakang abu-abu muda */
+        }
+        
+        /* Style untuk tab aktif */
+        .tab-btn.active {
+            background-color: #3b82f6; /* bg-blue-600 */
+            color: #ffffff; /* text-white */
+        }
+
+        /* --- Style untuk Mockup Ponsel --- */
+        .phone-mockup {
+            width: 320px; /* Lebar ponsel */
+            height: 640px; /* Tinggi ponsel */
+            background: #1f2937; /* bg-gray-800 */
+            border-radius: 36px; /* rounded-3xl */
+            border: 8px solid #4b5563; /* border-gray-600 */
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            padding: 12px;
+            box-sizing: border-box;
+        }
+        
+        .phone-screen {
+            width: 100%;
+            height: 100%;
+            background: #ffffff;
+            border-radius: 24px; /* rounded-2xl */
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .phone-notch {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 20px;
+            background: #1f2937; /* bg-gray-800 */
+            border-bottom-left-radius: 12px;
+            border-bottom-right-radius: 12px;
+            z-index: 10;
+        }
+        
+        #preview-iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+        
+        /* --- Style untuk Kontrol Link Dinamis --- */
+        .link-entry {
+            background: #f9fafb; /* bg-gray-50 */
+            border: 1px solid #e5e7eb; /* border-gray-200 */
+            border-radius: 0.75rem; /* rounded-xl */
+            padding: 1rem; /* p-4 */
+            margin-bottom: 0.75rem; /* mb-3 */
+            display: grid;
+            /* PERBAIKAN: Menggunakan minmax(0, 1fr) untuk mencegah overflow */
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+            gap: 0.75rem; /* gap-3 */
+            align-items: center;
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4 py-12">
+
+    <!-- Kontainer Utama -->
+    <div class="max-w-7xl w-full mx-auto space-y-8">
+        
+        <!-- Header: Judul dan Dropdown Bahasa -->
+        <header class="flex justify-between items-center">
+            <div>
+                <h1 id="app-title" data-translate="title" class="text-3xl font-bold text-gray-800"></h1>
+                <p id="app-subtitle" data-translate="subtitle" class="text-gray-500 mt-2"></p>
+            </div>
+            <!-- Dropdown Bahasa -->
+            <div>
+                <select id="language-select" class="p-2 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <option value="id">Bahasa Indonesia</option>
+                    <option value="en">English</option>
+                    <option value="zh">中文 (Mandarin)</option>
+                </select>
+            </div>
+        </header>
+
+        <!-- Konten Utama: 2 Panel -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+            
+            <!-- Panel 1: Kontrol (Editor) -->
+            <div class="bg-white rounded-2xl shadow-xl p-8 md:p-10">
+                <!-- Tombol Download (Paling Atas) -->
+                <button id="download-btn" class="w-full bg-green-600 text-white font-bold py-3 px-6 rounded-xl shadow-lg hover:bg-green-700 transition duration-300 text-lg">
+                    <span data-translate="downloadBtn"></span>
+                </button>
+                <!-- PERUBAHAN: Menambahkan catatan di bawah tombol unduh -->
+                <p class="text-xs text-gray-500 text-center mt-3 mb-6" data-translate="downloadNote"></p>
+
+                <!-- Navigasi Tab -->
+                <div class="flex bg-gray-100 rounded-xl p-1 mb-6">
+                    <button class="tab-btn active w-1/3 py-2 px-1 rounded-lg text-sm font-medium transition" data-tab="profile" data-translate="tabProfile"></button>
+                    <button class="tab-btn w-1/3 py-2 px-1 rounded-lg text-sm font-medium transition" data-tab="links" data-translate="tabLinks"></button>
+                    <button class="tab-btn w-1/3 py-2 px-1 rounded-lg text-sm font-medium transition" data-tab="style" data-translate="tabStyle"></button>
+                </div>
+
+                <!-- Konten Tab -->
+                <div>
+                    <!-- Tab 1: Profil -->
+                    <div id="tab-profile" class="tab-pane space-y-4">
+                        <div>
+                            <label for="profile-pic-upload" data-translate="profilePicLabel" class="block font-semibold text-gray-700 mb-2"></label>
+                            <input type="file" id="profile-pic-upload" class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100" accept="image/png, image/jpeg">
+                        </div>
+                        <div>
+                            <label for="profile-name" data-translate="profileNameLabel" class="block font-semibold text-gray-700 mb-2"></label>
+                            <input type="text" id="profile-name" data-translate-placeholder="profileNamePlaceholder" class="w-full text-lg p-3 border border-gray-300 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="">
+                        </div>
+                        <div>
+                            <label for="profile-bio" data-translate="profileBioLabel" class="block font-semibold text-gray-700 mb-2"></label>
+                            <textarea id="profile-bio" data-translate-placeholder="profileBioPlaceholder" class="w-full p-3 border border-gray-300 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 h-24 resize-none" placeholder=""></textarea>
+                        </div>
+                    </div>
+                    
+                    <!-- Tab 2: Links -->
+                    <div id="tab-links" class="tab-pane hidden space-y-4">
+                        <div id="link-list">
+                            <!-- Link dinamis akan ditambahkan di sini oleh JS -->
+                        </div>
+                        <button id="add-link-btn" class="w-full bg-blue-100 text-blue-700 font-semibold py-2 px-6 rounded-xl hover:bg-blue-200 transition">
+                            <span data-translate="addLinkBtn"></span>
+                        </button>
+                    </div>
+
+                    <!-- Tab 3: Style -->
+                    <div id="tab-style" class="tab-pane hidden space-y-4">
+                        <div>
+                            <label for="theme-select" data-translate="themeLabel" class="block font-semibold text-gray-700 mb-2"></label>
+                            <select id="theme-select" class="w-full text-lg p-3 border border-gray-300 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <option value="light" data-translate="themeLight"></option>
+                                <option value="dark" data-translate="themeDark"></option>
+                                <option value="custom" data-translate="themeCustom"></option>
+                            </select>
+                        </div>
+                        <div id="custom-colors" class="hidden grid grid-cols-2 gap-4">
+                            <div>
+                                <label for="color-bg" data-translate="colorBg" class="block text-sm font-medium text-gray-600"></label>
+                                <input type="color" id="color-bg" class="w-full h-10 p-1 border border-gray-300 rounded-xl cursor-pointer" value="#ffffff">
+                            </div>
+                            <div>
+                                <label for="color-text" data-translate="colorText" class="block text-sm font-medium text-gray-600"></label>
+                                <input type="color" id="color-text" class="w-full h-10 p-1 border border-gray-300 rounded-xl cursor-pointer" value="#1f2937">
+                            </div>
+                            <div>
+                                <label for="color-btn-bg" data-translate="colorBtnBg" class="block text-sm font-medium text-gray-600"></label>
+                                <input type="color" id="color-btn-bg" class="w-full h-10 p-1 border border-gray-300 rounded-xl cursor-pointer" value="#3b82f6">
+                            </div>
+                            <div>
+                                <label for="color-btn-text" data-translate="colorBtnText" class="block text-sm font-medium text-gray-600"></label>
+                                <input type="color" id="color-btn-text" class="w-full h-10 p-1 border border-gray-300 rounded-xl cursor-pointer" value="#ffffff">
+                            </div>
+                        </div>
+                        <div>
+                            <label for="button-style" data-translate="buttonStyleLabel" class="block font-semibold text-gray-700 mb-2"></label>
+                            <select id="button-style" class="w-full text-lg p-3 border border-gray-300 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <option value="rounded" data-translate="buttonStyleRounded"></option>
+                                <option value="square" data-translate="buttonStyleSquare"></option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+            </div> <!-- Akhir Panel 1 (Kontrol) -->
+
+            <!-- Panel 2: Pratinjau Langsung (Ponsel) -->
+            <div class="flex justify-center items-start">
+                <div class="phone-mockup">
+                    <div class="phone-notch"></div>
+                    <div class="phone-screen">
+                        <iframe id="preview-iframe"></iframe>
+                    </div>
+                </div>
+            </div> <!-- Akhir Panel 2 (Pratinjau) -->
+
+        </div> <!-- Akhir Grid Utama -->
+
+        <!-- Footer Branding -->
+        <footer class="text-center text-xs text-gray-400 pt-6 border-t border-gray-100 mt-6">
+            <span data-translate="footerText"></span> <a href="#" class="text-blue-600 hover:underline">partnerbisnis</a>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // --- Penyimpanan Teks Terjemahan ---
+            const translations = {
+                'id': {
+                    title: "Generator Link in Bio",
+                    subtitle: "Buat halaman link Anda sendiri dan unduh HTML-nya.",
+                    /* PERBAIKAN: Mengganti teks tombol */
+                    downloadBtn: "Unduh HTML",
+                    /* PERUBAHAN: Teks baru */
+                    downloadNote: "Anda akan mengunduh file .html yang bisa di-host di server Anda sendiri.",
+                    generatedFooterText: "Dibuat oleh",
+                    tabProfile: "Profil",
+                    tabLinks: "Link",
+                    tabStyle: "Gaya",
+                    profilePicLabel: "Foto Profil",
+                    profileNameLabel: "Nama Tampilan",
+                    profileNamePlaceholder: "Contoh: Partner Bisnis",
+                    profileBioLabel: "Bio Singkat",
+                    profileBioPlaceholder: "Deskripsi singkat tentang Anda...",
+                    addLinkBtn: "+ Tambah Link Baru",
+                    linkTitlePlaceholder: "Judul Link (cth: Website Kami)",
+                    linkUrlPlaceholder: "URL (cth: https://...)",
+                    linkIconLabel: "Ikon",
+                    themeLabel: "Tema Halaman",
+                    themeLight: "Terang",
+                    themeDark: "Gelap",
+                    themeCustom: "Kustom",
+                    colorBg: "Latar Belakang",
+                    colorText: "Teks",
+                    colorBtnBg: "Latar Tombol",
+                    colorBtnText: "Teks Tombol",
+                    buttonStyleLabel: "Gaya Tombol",
+                    buttonStyleRounded: "Membulat (Rounded)",
+                    buttonStyleSquare: "Kotak (Square)",
+                    footerText: "Alat oleh",
+                },
+                'en': {
+                    title: "Link in Bio Generator",
+                    subtitle: "Create your own link page and download the HTML.",
+                    /* PERBAIKAN: Mengganti teks tombol */
+                    downloadBtn: "Download HTML",
+                    /* PERUBAHAN: Teks baru */
+                    downloadNote: "You will download an .html file that you can host on your own server.",
+                    generatedFooterText: "Created by",
+                    tabProfile: "Profile",
+                    tabLinks: "Links",
+                    tabStyle: "Style",
+                    profilePicLabel: "Profile Picture",
+                    profileNameLabel: "Display Name",
+                    profileNamePlaceholder: "e.g., Business Partner",
+                    profileBioLabel: "Short Bio",
+                    profileBioPlaceholder: "A short description about you...",
+                    addLinkBtn: "+ Add New Link",
+                    linkTitlePlaceholder: "Link Title (e.g., Our Website)",
+                    linkUrlPlaceholder: "URL (e.g., https://...)",
+                    linkIconLabel: "Icon",
+                    themeLabel: "Page Theme",
+                    themeLight: "Light",
+                    themeDark: "Dark",
+                    themeCustom: "Custom",
+                    colorBg: "Background",
+                    colorText: "Text",
+                    colorBtnBg: "Button Background",
+                    colorBtnText: "Button Text",
+                    buttonStyleLabel: "Button Style",
+                    buttonStyleRounded: "Rounded",
+                    buttonStyleSquare: "Square",
+                    footerText: "Tool by",
+                },
+                'zh': {
+                    title: "“Link in Bio” 生成器", // "Link in Bio" Shēngchéng qì
+                    subtitle: "创建您自己的链接页面并下载HTML。", // Chuàngjiàn nín zìjǐ de liànjiē yèmiàn bìng xiàzài HTML.
+                    /* PERBAIKAN: Mengganti teks tombol */
+                    downloadBtn: "下载 HTML", // Xiàzài HTML
+                    /* PERUBAHAN: Teks baru */
+                    downloadNote: "您将下载一个 .html 文件，您可以将其托管在您自己的服务器上。", // Nín jiāng xiàzài yīgè .html wénjiàn, nín kěyǐ jiāng qí tuōguǎn zài nín zìjǐ de fúwùqì shàng.
+                    generatedFooterText: "创建者", // Chuàngjiàn zhě
+                    tabProfile: "个人资料", // Gèrén zīliào
+                    tabLinks: "链接", // Liànjiē
+                    tabStyle: "样式", // Yàngshì
+                    profilePicLabel: "头像", // Tóuxiàng
+                    profileNameLabel: "显示名称", // Xiǎnshì míngchēng
+                    profileNamePlaceholder: "例如：商业伙伴", // Lìrú: Shāngyè huǒbàn
+                    profileBioLabel: "简介", // Jiǎnjiè
+                    profileBioPlaceholder: "关于您的简短描述...", // Guānyú nín de jiǎnduǎn miáoshù...
+                    addLinkBtn: "+ 添加新链接", // Tiānjiā xīn liànjiē
+                    linkTitlePlaceholder: "链接标题 (例如：我们的网站)", // Liànjiē biāotí (Lìrú: Wǒmen de wǎngzhàn)
+                    linkUrlPlaceholder: "网址 (例如：https://...)", // Wǎngzhǐ (Lìrú: https://...)
+                    linkIconLabel: "图标", // Túbiāo
+                    themeLabel: "页面主题", // Yèmiàn zhǔtí
+                    themeLight: "浅色", // Qiǎn sè
+                    themeDark: "深色", // Shēn sè
+                    themeCustom: "自定义", // Zì dìngyì
+                    colorBg: "背景", // Bèijǐng
+                    colorText: "文本", // Wénběn
+                    colorBtnBg: "按钮背景", // Ànniǔ bèijǐng
+                    colorBtnText: "按钮文本", // Ànniǔ wénběn
+                    buttonStyleLabel: "按钮样式", // Ànniǔ yàngshì
+                    buttonStyleRounded: "圆角", // Yuánjiǎo
+                    buttonStyleSquare: "方形", // Fāngxíng
+                    footerText: "工具由", // Gōngjù yóu
+                }
+            };
+            
+            // --- Elemen DOM ---
+            const languageSelect = document.getElementById('language-select');
+            const downloadBtn = document.getElementById('download-btn');
+            const previewIframe = document.getElementById('preview-iframe');
+            
+            // Kontrol
+            const tabs = document.querySelectorAll('.tab-btn');
+            const tabPanes = document.querySelectorAll('.tab-pane');
+            const profilePicUpload = document.getElementById('profile-pic-upload');
+            const profileNameInput = document.getElementById('profile-name');
+            const profileBioInput = document.getElementById('profile-bio');
+            const linkListContainer = document.getElementById('link-list');
+            const addLinkBtn = document.getElementById('add-link-btn');
+            
+            // Style
+            const themeSelect = document.getElementById('theme-select');
+            const customColorsContainer = document.getElementById('custom-colors');
+            const colorBgInput = document.getElementById('color-bg');
+            const colorTextInput = document.getElementById('color-text');
+            const colorBtnBgInput = document.getElementById('color-btn-bg');
+            const colorBtnTextInput = document.getElementById('color-btn-text');
+            const buttonStyleSelect = document.getElementById('button-style');
+
+            // Variabel State
+            let currentLang = 'id';
+            let profilePicDataUrl = 'https://placehold.co/128x128/e0e7ff/3730a3?text=PB'; // Default
+            let links = [
+                { title: 'Website Kami', url: '#', icon: 'website' },
+                { title: 'Instagram', url: '#', icon: 'instagram' }
+            ];
+
+            // --- SVG Ikon (Helper) ---
+            const icons = {
+                'none': '',
+                'website': '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>',
+                'instagram': '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>',
+                'tiktok': '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a4 4 0 0 0-4-4h-4v12a4 4 0 0 1-4 4H4"></path><path d="M8 12V4"></path><path d="M12 12V4"></path></svg>',
+                'x': '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>',
+                'whatsapp': '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>',
+                'email': '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>',
+                'shopee': '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h18v18H3zM9 9l6 6m0-6l-6 6"></path></svg>', // Placeholder
+                'tokopedia': '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h18v18H3zM9 12h6"></path></svg>', // Placeholder
+                'linkedin': '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path><rect x="2" y="9" width="4" height="12"></rect><circle cx="4" cy="4" r="2"></circle></svg>',
+            };
+            function getIconSvg(iconName) {
+                return icons[iconName] || '';
+            }
+
+            // --- Fungsi Utama ---
+
+            /**
+             * Mengatur bahasa pada UI
+             */
+            function setLanguage(lang) {
+                currentLang = lang;
+                const langData = translations[lang];
+                document.title = `${langData.title} - partnerbisnis`;
+                
+                document.querySelectorAll('[data-translate]').forEach(el => {
+                    el.textContent = langData[el.dataset.translate] || el.textContent;
+                });
+                
+                document.querySelectorAll('[data-translate-placeholder]').forEach(el => {
+                    el.placeholder = langData[el.dataset.translatePlaceholder] || el.placeholder;
+                });
+                renderLinkEntries(); // Render ulang link untuk placeholder
+                updatePreview(); // PERUBAHAN: Perbarui pratinjau untuk mengganti bahasa footer
+            }
+
+            /**
+             * Menghasilkan string HTML lengkap untuk pratinjau
+             */
+            function generatePreviewHtml() {
+                // 1. Baca semua nilai
+                const profileName = escapeHTML(profileNameInput.value) || "@namanda";
+                const profileBio = escapeHTML(profileBioInput.value) || "Deskripsi singkat Anda";
+                
+                const theme = themeSelect.value;
+                const buttonStyle = buttonStyleSelect.value;
+                
+                // 2. Tentukan Warna
+                let colors = {
+                    bg: '#ffffff',
+                    text: '#1f2937',
+                    btnBg: '#e5e7eb',
+                    btnText: '#1f2937'
+                };
+                
+                if (theme === 'dark') {
+                    colors = {
+                        bg: '#1f2937',
+                        text: '#f9fafb',
+                        btnBg: '#4b5563',
+                        btnText: '#f9fafb'
+                    };
+                } else if (theme === 'custom') {
+                    colors = {
+                        bg: colorBgInput.value,
+                        text: colorTextInput.value,
+                        btnBg: colorBtnBgInput.value,
+                        btnText: colorBtnTextInput.value
+                    };
+                }
+                
+                // 3. Tentukan Style Tombol
+                const buttonRadius = (buttonStyle === 'rounded') ? '9999px' : '0.5rem'; // rounded-full atau rounded-lg
+
+                // 4. Buat Daftar Link HTML
+                const linksHtml = links.map(link => {
+                    const iconSvg = getIconSvg(link.icon);
+                    return `
+                        <a href="${escapeHTML(link.url)}" target="_blank" rel="noopener noreferrer" class="link-button">
+                            ${iconSvg ? `<span class="icon">${iconSvg}</span>` : ''}
+                            <span class="title">${escapeHTML(link.title)}</span>
+                        </a>
+                    `;
+                }).join('');
+
+                // 5. Buat File HTML Lengkap
+                return `
+<!DOCTYPE html>
+<html lang="${currentLang}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>${profileName}</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: ${colors.bg};
+            color: ${colors.text};
+            margin: 0;
+            padding: 2.5rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+        
+        main {
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+        
+        .profile-pic {
+            width: 112px; /* w-28 */
+            height: 112px; /* h-28 */
+            border-radius: 9999px; /* rounded-full */
+            object-fit: cover;
+            border: 4px solid ${colors.btnBg};
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            margin-bottom: 1rem;
+        }
+        
+        .profile-name {
+            font-size: 1.5rem; /* text-2xl */
+            font-weight: 700;
+            margin: 0;
+        }
+        
+        .profile-bio {
+            font-size: 0.875rem; /* text-sm */
+            margin: 0.5rem 0 2rem 0;
+            opacity: 0.8;
+        }
+        
+        .links-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        
+        .link-button {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem; /* gap-3 */
+            background-color: ${colors.btnBg};
+            color: ${colors.btnText};
+            padding: 1rem;
+            border-radius: ${buttonRadius};
+            text-decoration: none;
+            font-weight: 500;
+            transition: transform 0.2s;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        
+        .link-button:hover {
+            transform: scale(1.03);
+        }
+
+        .link-button .icon {
+            display: flex;
+            align-items: center;
+        }
+        
+        footer {
+            margin-top: auto;
+            padding-top: 2rem;
+            font-size: 0.75rem; /* text-xs */
+            color: ${colors.text};
+            opacity: 0.5;
+        }
+        footer a {
+            color: ${colors.text};
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <img src="${profilePicDataUrl}" alt="Foto Profil" class="profile-pic">
+        <h1 class="profile-name">${profileName}</h1>
+        <p class="profile-bio">${profileBio}</p>
+        
+        <div class="links-container">
+            ${linksHtml}
+        </div>
+    </main>
+    <!-- PERUBAHAN: Menggunakan teks footer yang sudah diterjemahkan -->
+    <footer>
+        ${translations[currentLang].generatedFooterText} <a href="#" target="_blank">partnerbisnis</a>
+    </footer>
+</body>
+</html>
+                `;
+            }
+            
+            /**
+             * Memperbarui pratinjau di iframe
+             */
+            function updatePreview() {
+                const htmlContent = generatePreviewHtml();
+                previewIframe.srcdoc = htmlContent;
+            }
+            
+            /**
+             * Merender ulang input link di panel kontrol
+             */
+            function renderLinkEntries() {
+                linkListContainer.innerHTML = '';
+                links.forEach((link, index) => {
+                    const div = document.createElement('div');
+                    div.className = 'link-entry';
+                    
+                    const langData = translations[currentLang];
+                    
+                    div.innerHTML = `
+                        <input type="text" value="${escapeHTML(link.title)}" data-index="${index}" data-field="title" class="p-2 border border-gray-300 rounded-lg text-sm" placeholder="${langData.linkTitlePlaceholder}">
+                        <input type="text" value="${escapeHTML(link.url)}" data-index="${index}" data-field="url" class="p-2 border border-gray-300 rounded-lg text-sm" placeholder="${langData.linkUrlPlaceholder}">
+                        <div class="flex items-center gap-2">
+                            <select data-index="${index}" data-field="icon" class="p-2 border border-gray-300 rounded-lg text-sm">
+                                ${Object.keys(icons).map(icon => `<option value="${icon}" ${link.icon === icon ? 'selected' : ''}>${icon}</option>`).join('')}
+                            </select>
+                            <button data-index="${index}" class="remove-link-btn text-red-500 hover:text-red-700 font-bold p-1">×</button>
+                        </div>
+                    `;
+                    linkListContainer.appendChild(div);
+                });
+            }
+            
+            /**
+             * Fungsi bantuan untuk XSS
+             */
+            function escapeHTML(str) {
+                return str.replace(/[&<>"']/g, function(match) {
+                    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[match];
+                });
+            }
+            
+            // --- Event Listeners ---
+            
+            languageSelect.addEventListener('change', (e) => {
+                setLanguage(e.target.value);
+            });
+            
+            // Listener untuk Tab
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    
+                    tabPanes.forEach(pane => {
+                        pane.classList.toggle('hidden', pane.id !== `tab-${tab.dataset.tab}`);
+                    });
+                });
+            });
+
+            // Listener untuk update pratinjau
+            [profileNameInput, profileBioInput, themeSelect, colorBgInput, colorTextInput, colorBtnBgInput, colorBtnTextInput, buttonStyleSelect].forEach(el => {
+                el.addEventListener('input', updatePreview);
+            });
+
+            // Tampilkan/sembunyikan color picker kustom
+            themeSelect.addEventListener('change', () => {
+                customColorsContainer.classList.toggle('hidden', themeSelect.value !== 'custom');
+            });
+
+            // Listener untuk upload foto profil
+            profilePicUpload.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (event) => {
+                        profilePicDataUrl = event.target.result; // Simpan sebagai Base64
+                        updatePreview();
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+
+            // Listener untuk tombol "Tambah Link"
+            addLinkBtn.addEventListener('click', () => {
+                links.push({ title: '', url: '#', icon: 'none' });
+                renderLinkEntries();
+                updatePreview();
+            });
+
+            // Listener untuk mengubah atau menghapus link (delegasi)
+            linkListContainer.addEventListener('change', (e) => {
+                if (e.target.dataset.index) {
+                    const index = e.target.dataset.index;
+                    const field = e.target.dataset.field;
+                    links[index][field] = e.target.value;
+                    updatePreview();
+                }
+            });
+            
+            linkListContainer.addEventListener('input', (e) => {
+                if (e.target.dataset.index && e.target.dataset.field !== 'icon') {
+                    const index = e.target.dataset.index;
+                    const field = e.target.dataset.field;
+                    links[index][field] = e.target.value;
+                    updatePreview();
+                }
+            });
+            
+            linkListContainer.addEventListener('click', (e) => {
+                if (e.target.classList.contains('remove-link-btn')) {
+                    /* PERBAIKAN: Mengonversi 'index' ke angka (integer) agar lebih aman */
+                    const index = parseInt(e.target.dataset.index, 10);
+                    if (isNaN(index)) return; // Hentikan jika 'index' bukan angka
+                    
+                    links.splice(index, 1); // Hapus 1 elemen di indeks tsb
+                    renderLinkEntries();
+                    updatePreview();
+                }
+            });
+
+            // Listener untuk tombol Download
+            downloadBtn.addEventListener('click', () => {
+                const htmlContent = generatePreviewHtml();
+                const blob = new Blob([htmlContent], { type: 'text/html' });
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = 'index.html';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+            });
+
+            // --- Inisialisasi ---
+            setLanguage(currentLang);
+            renderLinkEntries();
+            updatePreview();
+        });
+    </script>
+
+</body>
+</html>
